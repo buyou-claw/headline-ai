@@ -9,7 +9,14 @@ interface HeadlineVariation {
   reason: string;
 }
 
+interface BatchResult {
+  original: string;
+  variations: HeadlineVariation[];
+  error?: string;
+}
+
 type Platform = 'general' | 'twitter' | 'linkedin' | 'youtube' | 'xiaohongshu' | 'blog';
+type InputMode = 'single' | 'batch';
 
 const PLATFORMS: { value: Platform; label: string }[] = [
   { value: 'general', label: 'Blog/General' },
@@ -45,13 +52,27 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-function ExportButton({ variations, original }: { variations: HeadlineVariation[]; original: string }) {
+function ExportButton({ results }: { results: BatchResult | BatchResult[] }) {
   const handleExport = () => {
-    const csv = [
-      ['Original', 'Headline', 'Score', 'Reason'],
-      [original, '', '', ''],
-      ...variations.map((v) => ['', v.headline, v.score.toString(), v.reason]),
-    ]
+    const items = Array.isArray(results) ? results : [results];
+    const rows = [['Original Headline', 'Variations', 'Score', 'Reason']];
+
+    items.forEach((item) => {
+      if (item.error) {
+        rows.push([item.original, '', '', item.error]);
+      } else {
+        item.variations.forEach((v, i) => {
+          rows.push([
+            i === 0 ? item.original : '',
+            v.headline,
+            v.score.toString(),
+            v.reason,
+          ]);
+        });
+      }
+    });
+
+    const csv = rows
       .map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(','))
       .join('\n');
 
@@ -80,6 +101,11 @@ export default function Home() {
   const [hasSeenBanner, setHasSeenBanner] = useState(false);
   const [isLoadingCheckout, setIsLoadingCheckout] = useState(false);
   const [platform, setPlatform] = useState<Platform>('general');
+  const [inputMode, setInputMode] = useState<InputMode>('single');
+  const [batchHeadlines, setBatchHeadlines] = useState('');
+  const [batchResults, setBatchResults] = useState<BatchResult[]>([]);
+  const [batchLoading, setBatchLoading] = useState(false);
+  const [batchError, setBatchError] = useState<string | null>(null);
 
   const handleGetPro = useCallback(async () => {
     setIsLoadingCheckout(true);
@@ -132,6 +158,38 @@ export default function Home() {
       setLoading(false);
     }
   }, [headline, platform]);
+
+  const handleBatchOptimize = useCallback(async () => {
+    const lines = batchHeadlines.split('\n').filter(line => line.trim().length > 0);
+    if (lines.length === 0) return;
+
+    setBatchLoading(true);
+    setBatchError(null);
+
+    try {
+      const response = await fetch('/api/batch-optimize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ headlines: lines, count: 5, platform }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 429) {
+          throw new Error(data.error || 'Free limit reached. Please upgrade to Pro.');
+        }
+        throw new Error(data.error || 'Failed to generate variations');
+      }
+
+      setBatchResults(data.results);
+      setUsageCount((prev) => prev + lines.length);
+    } catch (err) {
+      setBatchError(err instanceof Error ? err.message : 'Something went wrong');
+    } finally {
+      setBatchLoading(false);
+    }
+  }, [batchHeadlines, platform]);
 
   // Show banner after 4 free uses (so they see it before their 5th/last free generation)
   useEffect(() => {
@@ -191,6 +249,52 @@ export default function Home() {
               {headline.length}/200 characters
             </p>
 
+            <div className={styles.modeToggle}>
+              <button
+                className={`${styles.modeButton} ${inputMode === 'single' ? styles.modeButtonActive : ''}`}
+                onClick={() => setInputMode('single')}
+                type="button"
+              >
+                Single Headline
+              </button>
+              <button
+                className={`${styles.modeButton} ${inputMode === 'batch' ? styles.modeButtonActive : ''}`}
+                onClick={() => setInputMode('batch')}
+                type="button"
+              >
+                Batch Mode
+              </button>
+            </div>
+
+            {inputMode === 'batch' ? (
+              <div className={styles.batchInput}>
+                <textarea
+                  className={styles.batchTextarea}
+                  placeholder="Enter headlines (one per line)...
+10 Tips for Better Sleep
+How to Save Money Fast
+Why You Should Learn to Code"
+                  value={batchHeadlines}
+                  onChange={(e) => setBatchHeadlines(e.target.value)}
+                  rows={6}
+                />
+                <p className={styles.batchHint}>
+                  {batchHeadlines.split('\n').filter(l => l.trim()).length} headlines entered
+                </p>
+                <button
+                  className={styles.optimizeButton}
+                  onClick={handleBatchOptimize}
+                  disabled={batchLoading || batchHeadlines.trim().split('\n').filter(l => l.trim()).length === 0}
+                >
+                  {batchLoading ? (
+                    <span className={styles.spinner} />
+                  ) : (
+                    `Generate All (${batchHeadlines.split('\n').filter(l => l.trim()).length})`
+                  )}
+                </button>
+              </div>
+            ) : null}
+
             <div className={styles.platformSelector}>
               <span className={styles.platformLabel}>Platform:</span>
               <div className={styles.platformButtons}>
@@ -213,6 +317,12 @@ export default function Home() {
               {error}
             </div>
           )}
+
+          {batchError && (
+            <div className={styles.error}>
+              {batchError}
+            </div>
+          )}
         </section>
 
         {variations.length > 0 && (
@@ -222,7 +332,7 @@ export default function Home() {
                 <span className={styles.checkmark}>✓</span>
                 Your Headline Variations
               </h2>
-              <ExportButton variations={variations} original={headline} />
+              <ExportButton results={{ original: headline, variations }} />
             </div>
             <div className={styles.variationsList}>
               {variations.map((v, i) => (
@@ -244,6 +354,53 @@ export default function Home() {
               }}
             >
               Try Another Headline
+            </button>
+          </section>
+        )}
+
+        {batchResults.length > 0 && (
+          <section className={styles.results}>
+            <div className={styles.resultsHeader}>
+              <h2 className={styles.resultsTitle}>
+                <span className={styles.checkmark}>✓</span>
+                Batch Results ({batchResults.filter(r => !r.error).length}/{batchResults.length} successful)
+              </h2>
+              <ExportButton results={batchResults} />
+            </div>
+            <div className={styles.batchResultsList}>
+              {batchResults.map((result, i) => (
+                <div key={i} className={styles.batchResultCard}>
+                  <div className={styles.batchResultHeader}>
+                    <h3 className={styles.batchResultOriginal}>{result.original}</h3>
+                    {result.error && (
+                      <span className={styles.batchResultError}>{result.error}</span>
+                    )}
+                  </div>
+                  {!result.error && (
+                    <div className={styles.variationsList}>
+                      {result.variations.map((v, j) => (
+                        <div key={j} className={styles.variationCard}>
+                          <div className={styles.variationHeader}>
+                            <ScoreBadge score={v.score} />
+                            <CopyButton text={v.headline} />
+                          </div>
+                          <p className={styles.variationHeadline}>{v.headline}</p>
+                          <p className={styles.variationReason}>{v.reason}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+            <button
+              className={styles.tryAgainButton}
+              onClick={() => {
+                setBatchResults([]);
+                setBatchHeadlines('');
+              }}
+            >
+              Process More Headlines
             </button>
           </section>
         )}
