@@ -133,35 +133,39 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className={`${styles.social} ${mounted ? styles.visible : ''}`}>
-          <h2 className={styles.sectionTitle}>Trusted by 10,000+ Creators</h2>
-          <div className={styles.testimonials}>
-            <div className={styles.testimonial}>
-              <p className={styles.quote}>
-                &quot;I doubled my YouTube click-through rate in two weeks. This tool is incredible.&quot;
-              </p>
-              <div className={styles.author}>
-                <span className={styles.authorName}>Sarah K.</span>
-                <span className={styles.authorRole}>YouTuber, 200K subscribers</span>
+        <section className={`${styles.features} ${mounted ? styles.visible : ''}`} id="howitworks">
+          <h2 className={styles.sectionTitle}>How It Works</h2>
+          <div className={styles.featuresGrid}>
+            <div className={styles.feature}>
+              <div className={styles.featureIcon}>
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <line x1="4" y1="9" x2="20" y2="9"/>
+                  <line x1="4" y1="15" x2="20" y2="15"/>
+                  <line x1="10" y1="3" x2="8" y2="21"/>
+                  <line x1="16" y1="3" x2="14" y2="21"/>
+                </svg>
               </div>
+              <h3>1. Enter Your Headline</h3>
+              <p>Type in your current headline or one you&apos;re considering.</p>
             </div>
-            <div className={styles.testimonial}>
-              <p className={styles.quote}>
-                &quot;My email open rates went from 20% to 35%+. HeadlineAI pays for itself.&quot;
-              </p>
-              <div className={styles.author}>
-                <span className={styles.authorName}>Mike R.</span>
-                <span className={styles.authorRole}>Newsletter writer, 50K readers</span>
+            <div className={styles.feature}>
+              <div className={styles.featureIcon}>
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M12 2a10 10 0 1 0 10 10H12V2z"/>
+                  <path d="M12 2a10 10 0 0 1 10 10"/>
+                </svg>
               </div>
+              <h3>2. Get 10 Variations</h3>
+              <p>Our AI generates 10 different versions optimized for your platform.</p>
             </div>
-            <div className={styles.testimonial}>
-              <p className={styles.quote}>
-                &quot;Finally, a tool that actually understands what makes people click.&quot;
-              </p>
-              <div className={styles.author}>
-                <span className={styles.authorName}>Lisa T.</span>
-                <span className={styles.authorRole}>Content marketer</span>
+            <div className={styles.feature}>
+              <div className={styles.featureIcon}>
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
               </div>
+              <h3>3. Pick the Best</h3>
+              <p>Compare scores and choose the headline most likely to succeed.</p>
             </div>
           </div>
         </section>
@@ -205,7 +209,7 @@ export default function LandingPage() {
 
         <section className={`${styles.cta} ${mounted ? styles.visible : ''}`}>
           <h2>Ready to Go Viral?</h2>
-          <p>Join thousands of content creators already using HeadlineAI.</p>
+          <p>Be the first to transform your headlines with AI.</p>
           {!submitted ? (
             <form className={styles.form} onSubmit={handleSubmit}>
               <input
