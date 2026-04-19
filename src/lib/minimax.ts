@@ -21,11 +21,12 @@ export interface HeadlineVariation {
 
 export async function generateHeadlineVariations(
   originalHeadline: string,
-  count: number = 5
+  count: number = 5,
+  platform: string = 'general'
 ): Promise<HeadlineVariation[]> {
   // Try MiniMax API first
   try {
-    const variations = await callMiniMaxAPI(originalHeadline, count);
+    const variations = await callMiniMaxAPI(originalHeadline, count, platform);
     if (variations.length > 0) {
       return variations;
     }
@@ -34,24 +35,27 @@ export async function generateHeadlineVariations(
   }
 
   // Fallback to local generation
-  return generateCreativeVariations(originalHeadline, count);
+  return generateCreativeVariations(originalHeadline, count, platform);
 }
 
 async function callMiniMaxAPI(
   originalHeadline: string,
-  count: number
+  count: number,
+  platform: string = 'general'
 ): Promise<HeadlineVariation[]> {
-  const prompt = `You are an expert copywriter specializing in viral headlines.
+  const platformContext = getPlatformContext(platform);
 
-Generate ${count} variations of the following headline. Each variation should:
+  const prompt = `You are an expert copywriter specializing in viral headlines for ${platformContext.name}.
+
+Generate ${count} variations of the following headline optimized for ${platformContext.name}. Each variation should:
 1. Be compelling and click-worthy
 2. Have a different angle/approach than the original
-3. Be suitable for a blog post, social media, or marketing copy
+3. Follow ${platformContext.name} best practices: ${platformContext.guidelines}
 
 Original headline: "${originalHeadline}"
 
 For each variation, provide:
-- The headline itself
+- The headline itself (${platformContext.lengthHint})
 - A quality score (1-100)
 - One sentence explaining why it works
 
@@ -108,9 +112,46 @@ Only return valid JSON, no markdown formatting or explanation.`;
   return JSON.parse(jsonMatch[0]) as HeadlineVariation[];
 }
 
+function getPlatformContext(platform: string): { name: string; guidelines: string; lengthHint: string } {
+  const contexts: Record<string, { name: string; guidelines: string; lengthHint: string }> = {
+    general: {
+      name: 'blog posts and marketing content',
+      guidelines: 'Be compelling, benefit-driven, and curiosity-inducing. Use power words and emotional triggers.',
+      lengthHint: 'Under 60 characters for SEO, up to 90 for social'
+    },
+    twitter: {
+      name: 'Twitter/X posts',
+      guidelines: 'Be concise and punchy. Use hooks, abbreviations, and emojis sparingly. Start with a strong opener.',
+      lengthHint: 'Under 100 characters, hooks work best'
+    },
+    linkedin: {
+      name: 'LinkedIn posts and articles',
+      guidelines: 'Be professional yet engaging. Use industry-specific language. Benefit-driven with subtle humble bragging.',
+      lengthHint: 'Under 150 characters for feed, up to 3000 for articles'
+    },
+    youtube: {
+      name: 'YouTube video titles',
+      guidelines: 'Use curiosity gaps, numbers, and strong adjectives. Power words like "mind-blowing", "essential", "secret".',
+      lengthHint: 'Under 50 characters, front-load keywords'
+    },
+    xiaohongshu: {
+      name: '小红书 (Xiaohongshu/RED) posts',
+      guidelines: 'Use Chinese trends, emoji, and relatable hooks. Be conversational, authentic, with practical value.',
+      lengthHint: 'Under 100 characters, emoji enhance visibility'
+    },
+    blog: {
+      name: 'blog posts and articles',
+      guidelines: 'SEO-optimized with power words. Benefit-clear, curiosity-inducing, and click-worthy.',
+      lengthHint: 'Under 60 characters for SEO, clear benefit statement'
+    }
+  };
+  return contexts[platform] || contexts.general;
+}
+
 function generateCreativeVariations(
   originalHeadline: string,
-  count: number
+  count: number,
+  platform: string = 'general'
 ): HeadlineVariation[] {
   // Clean and analyze the headline
   const cleaned = originalHeadline.trim();
@@ -128,6 +169,92 @@ function generateCreativeVariations(
     .trim();
 
   const variations: HeadlineVariation[] = [];
+
+  // Platform-specific transformations
+  if (platform === 'twitter') {
+    // Twitter-specific: shorter, punchier
+    if (cleaned.length > 40) {
+      variations.push({
+        headline: `${cleaned.split(' ').slice(0, 6).join(' ')}...`,
+        score: 74,
+        reason: 'Truncated for Twitter attention span',
+      });
+    }
+    if (!cleaned.startsWith('RT ') && !cleaned.includes('🔥')) {
+      variations.push({
+        headline: `🔥 ${cleaned}`,
+        score: 72,
+        reason: 'Fire emoji triggers engagement',
+      });
+    }
+    if (!hasQuestion) {
+      variations.push({
+        headline: `${cleaned} ${subject ? `(${subject.split(' ')[0]})` : ''}`,
+        score: 73,
+        reason: 'Parenthetical adds context',
+      });
+    }
+  } else if (platform === 'xiaohongshu') {
+    // Xiaohongshu: emoji-heavy, relatable
+    if (!cleaned.includes('✨')) {
+      variations.push({
+        headline: `✨${cleaned}`,
+        score: 75,
+        reason: 'Sparkle emoji resonates with RED culture',
+      });
+    }
+    if (subject) {
+      variations.push({
+        headline: `${subject.split(' ')[0] || cleaned}｜真的绝！`,
+        score: 74,
+        reason: 'Chinese phrase boosts relatability',
+      });
+    }
+    variations.push({
+      headline: `${cleaned}｜建议收藏💫`,
+      score: 76,
+      reason: 'Save & bookmark framing works on RED',
+    });
+  } else if (platform === 'linkedin') {
+    // LinkedIn: professional but engaging
+    if (!cleaned.includes('I Learned') && !cleaned.includes("Here's")) {
+      variations.push({
+        headline: `I learned: ${cleaned}`,
+        score: 76,
+        reason: 'Personal insight angle performs well on LinkedIn',
+      });
+    }
+    if (subject) {
+      variations.push({
+        headline: `${subject.split(' ')[0] || cleaned}: A Thread`,
+        score: 74,
+        reason: 'Thread framing signals valuable content',
+      });
+    }
+  } else if (platform === 'youtube') {
+    // YouTube: SEO-focused with hooks
+    if (!isListicle && !hasNumber) {
+      variations.push({
+        headline: `${subject || cleaned} (You Won't Believe #${Math.floor(Math.random() * 3) + 1})`,
+        score: 78,
+        reason: 'Numbered curiosity hook works on YouTube',
+      });
+    }
+    if (!cleaned.includes('Mind-Blowing')) {
+      variations.push({
+        headline: `Mind-Blowing: ${cleaned}`,
+        score: 77,
+        reason: 'Adjective hook grabs attention in search',
+      });
+    }
+    if (!cleaned.includes('2026')) {
+      variations.push({
+        headline: `${cleaned} (2026)`,
+        score: 75,
+        reason: 'Year tagging increases freshness signal',
+      });
+    }
+  }
 
   // Strategy 1: Add urgency with time-based opener
   if (!cleaned.includes('Now ') && !cleaned.includes('Today ')) {

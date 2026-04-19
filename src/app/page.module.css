@@ -192,6 +192,50 @@
   text-align: right;
 }
 
+.platformSelector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #27272a;
+}
+
+.platformLabel {
+  font-size: 13px;
+  color: #71717a;
+  font-weight: 500;
+}
+
+.platformButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.platformButton {
+  background: transparent;
+  border: 1px solid #27272a;
+  color: #71717a;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.platformButton:hover {
+  border-color: #3f3f46;
+  color: #a1a1aa;
+}
+
+.platformButtonActive {
+  background: rgba(59, 130, 246, 0.15);
+  border-color: #3b82f6;
+  color: #3b82f6;
+}
+
 .error {
   background: rgba(239, 68, 68, 0.1);
   border: 1px solid rgba(239, 68, 68, 0.2);
@@ -227,8 +271,35 @@
   gap: 10px;
   font-size: 18px;
   font-weight: 600;
-  margin-bottom: 20px;
+  margin: 0;
   color: #fafafa;
+}
+
+.resultsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.exportButton {
+  background: transparent;
+  border: 1px solid #27272a;
+  color: #a1a1aa;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.exportButton:hover {
+  border-color: #3b82f6;
+  color: #3b82f6;
 }
 
 .checkmark {

@@ -9,6 +9,17 @@ interface HeadlineVariation {
   reason: string;
 }
 
+type Platform = 'general' | 'twitter' | 'linkedin' | 'youtube' | 'xiaohongshu' | 'blog';
+
+const PLATFORMS: { value: Platform; label: string }[] = [
+  { value: 'general', label: 'Blog/General' },
+  { value: 'twitter', label: 'Twitter/X' },
+  { value: 'linkedin', label: 'LinkedIn' },
+  { value: 'youtube', label: 'YouTube' },
+  { value: 'xiaohongshu', label: '小红书' },
+  { value: 'blog', label: 'Blog Post' },
+];
+
 function ScoreBadge({ score }: { score: number }) {
   const color = score >= 80 ? '#22c55e' : score >= 70 ? '#eab308' : '#ef4444';
   return (
@@ -34,6 +45,32 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
+function ExportButton({ variations, original }: { variations: HeadlineVariation[]; original: string }) {
+  const handleExport = () => {
+    const csv = [
+      ['Original', 'Headline', 'Score', 'Reason'],
+      [original, '', '', ''],
+      ...variations.map((v) => ['', v.headline, v.score.toString(), v.reason]),
+    ]
+      .map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'headline-variations.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <button className={styles.exportButton} onClick={handleExport}>
+      Export CSV
+    </button>
+  );
+}
+
 export default function Home() {
   const [headline, setHeadline] = useState('');
   const [variations, setVariations] = useState<HeadlineVariation[]>([]);
@@ -42,6 +79,7 @@ export default function Home() {
   const [usageCount, setUsageCount] = useState(0);
   const [hasSeenBanner, setHasSeenBanner] = useState(false);
   const [isLoadingCheckout, setIsLoadingCheckout] = useState(false);
+  const [platform, setPlatform] = useState<Platform>('general');
 
   const handleGetPro = useCallback(async () => {
     setIsLoadingCheckout(true);
@@ -74,7 +112,7 @@ export default function Home() {
       const response = await fetch('/api/optimize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ headline, count: 5 }),
+        body: JSON.stringify({ headline, count: 5, platform }),
       });
 
       if (!response.ok) {
@@ -93,7 +131,7 @@ export default function Home() {
     } finally {
       setLoading(false);
     }
-  }, [headline]);
+  }, [headline, platform]);
 
   // Show banner after 4 free uses (so they see it before their 5th/last free generation)
   useEffect(() => {
@@ -152,6 +190,22 @@ export default function Home() {
             <p className={styles.inputHint}>
               {headline.length}/200 characters
             </p>
+
+            <div className={styles.platformSelector}>
+              <span className={styles.platformLabel}>Platform:</span>
+              <div className={styles.platformButtons}>
+                {PLATFORMS.map((p) => (
+                  <button
+                    key={p.value}
+                    className={`${styles.platformButton} ${platform === p.value ? styles.platformButtonActive : ''}`}
+                    onClick={() => setPlatform(p.value)}
+                    type="button"
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           {error && (
@@ -163,10 +217,13 @@ export default function Home() {
 
         {variations.length > 0 && (
           <section className={styles.results}>
-            <h2 className={styles.resultsTitle}>
-              <span className={styles.checkmark}>✓</span>
-              Your Headline Variations
-            </h2>
+            <div className={styles.resultsHeader}>
+              <h2 className={styles.resultsTitle}>
+                <span className={styles.checkmark}>✓</span>
+                Your Headline Variations
+              </h2>
+              <ExportButton variations={variations} original={headline} />
+            </div>
             <div className={styles.variationsList}>
               {variations.map((v, i) => (
                 <div key={i} className={styles.variationCard}>

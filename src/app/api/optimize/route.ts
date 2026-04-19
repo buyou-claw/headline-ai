@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { headline, count = 5 } = body;
+    const { headline, count = 5, platform = 'general' } = body;
 
     if (!headline || typeof headline !== 'string') {
       return NextResponse.json(
@@ -75,12 +75,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Validate platform
+    const validPlatforms = ['general', 'twitter', 'linkedin', 'youtube', 'xiaohongshu', 'blog'];
+    if (!validPlatforms.includes(platform)) {
+      return NextResponse.json(
+        { error: 'Invalid platform. Use: general, twitter, linkedin, youtube, xiaohongshu, blog' },
+        { status: 400 }
+      );
+    }
+
     incrementCount(ip);
-    const variations = await generateHeadlineVariations(headline.trim(), Math.min(count, 10));
+    const variations = await generateHeadlineVariations(headline.trim(), Math.min(count, 10), platform);
 
     return NextResponse.json({
       original: headline,
       variations,
+      platform,
       remaining: rateLimit.remaining - 1,
       timestamp: new Date().toISOString(),
     });
