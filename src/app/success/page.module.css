@@ -29,7 +29,7 @@
   margin: 0 auto 24px;
 }
 
-h1 {
+.title {
   color: #fff;
   font-size: 28px;
   margin-bottom: 16px;
@@ -50,10 +50,27 @@ h1 {
   margin-bottom: 32px;
 }
 
-.features h3 {
+.featuresTitle {
   color: #fff;
   font-size: 16px;
   margin-bottom: 16px;
+}
+
+.featuresList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.featureItem {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.featureItem:last-child {
+  border-bottom: none;
 }
 
 .features ul {
