@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import styles from './page.module.css';
 
 interface HeadlineVariation {
@@ -79,22 +79,28 @@ export default function Home() {
 
       if (!response.ok) {
         const data = await response.json();
+        if (response.status === 429) {
+          throw new Error(data.error || 'Free limit reached. Please upgrade to Pro.');
+        }
         throw new Error(data.error || 'Failed to generate variations');
       }
 
       const data = await response.json();
       setVariations(data.variations);
       setUsageCount((prev) => prev + 1);
-
-      if (usageCount >= 3 && !hasSeenBanner) {
-        setHasSeenBanner(true);
-      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
       setLoading(false);
     }
-  }, [headline, usageCount, hasSeenBanner]);
+  }, [headline]);
+
+  // Show banner after 4 free uses (so they see it before their 5th/last free generation)
+  useEffect(() => {
+    if (usageCount >= 4 && !hasSeenBanner) {
+      setHasSeenBanner(true);
+    }
+  }, [usageCount, hasSeenBanner]);
 
   return (
     <div className={styles.container}>
