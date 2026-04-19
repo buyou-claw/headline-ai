@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeadlineAI — Turn 1 Headline Into 10 Viral Versions</title>
+    <meta name="description" content="Instant AI-powered headline variations with quality scores. Join 2,847+ creators who never settle.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav-links a {
+            color: #888;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-size: 0.9rem;
+        }
+        .nav-links a:hover {
+            color: #fff;
+        }
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+        }
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+        }
+        h1 span {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subheadline {
+            font-size: 1.25rem;
+            color: #888;
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .form-container {
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 500px;
+            margin: 0 auto 2rem;
+            border: 1px solid #333;
+        }
+        .form-title {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        .form-subtitle {
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+        }
+        .form-group {
+            display: flex;
+            gap: 0.75rem;
+        }
+        input[type="email"] {
+            flex: 1;
+            padding: 0.875rem 1rem;
+            border: 1px solid #333;
+            border-radius: 8px;
+            background: #0a0a0a;
+            color: #fff;
+            font-size: 1rem;
+        }
+        input[type="email"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            padding: 0.875rem 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        .social-proof {
+            color: #666;
+            font-size: 0.85rem;
+        }
+        .benefits {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            padding: 4rem 0;
+        }
+        .benefit {
+            text-align: center;
+        }
+        .benefit-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        .benefit h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+        }
+        .benefit p {
+            color: #888;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .demo {
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 1px solid #333;
+        }
+        .demo-title {
+            text-align: center;
+            color: #888;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+        .demo-input {
+            text-align: center;
+            padding: 1rem;
+            background: #0a0a0a;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            color: #fff;
+            font-size: 1.1rem;
+        }
+        .demo-outputs {
+            display: grid;
+            gap: 0.75rem;
+        }
+        .demo-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #0a0a0a;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+        .demo-card-text {
+            font-size: 0.95rem;
+        }
+        .demo-card-score {
+            background: #1a1a1a;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .score-high { color: #4ade80; }
+        .score-mid { color: #facc15; }
+        .pricing {
+            padding: 4rem 0;
+        }
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            max-width: 700px;
+            margin: 2rem auto 0;
+        }
+        .pricing-card {
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid #333;
+            text-align: center;
+        }
+        .pricing-card.pro {
+            border-color: #667eea;
+            position: relative;
+        }
+        .pricing-card.pro::before {
+            content: 'Recommended';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 0.25rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .pricing-tier {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .pricing-price {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        .pricing-period {
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+        }
+        .pricing-features {
+            text-align: left;
+            margin-bottom: 1.5rem;
+        }
+        .pricing-features li {
+            color: #888;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            list-style: none;
+        }
+        .pricing-features li::before {
+            content: '✓ ';
+            color: #4ade80;
+        }
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            color: #666;
+            font-size: 0.85rem;
+        }
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .benefits { grid-template-columns: 1fr; gap: 1.5rem; }
+            .pricing-grid { grid-template-columns: 1fr; }
+            .form-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <div class="logo">HeadlineAI</div>
+            <div class="nav-links">
+                <a href="#benefits">Benefits</a>
+                <a href="#pricing">Pricing</a>
+            </div>
+        </nav>
+
+        <section class="hero">
+            <h1>Turn 1 Headline Into <span>10 Viral Versions</span> — In 3 Seconds</h1>
+            <p class="subheadline">Instant AI-powered headline variations with quality scores. Join 2,847+ creators who never settle.</p>
+
+            <div class="form-container">
+                <div class="form-title">Join the Waitlist</div>
+                <div class="form-subtitle">Get 5 free headline generations. No credit card.</div>
+                <form action="https://formspree.io/f/headlineai-waitlist" method="POST" class="form-group">
+                    <input type="email" name="email" placeholder="your@email.com" required>
+                    <button type="submit">Start Free Trial</button>
+                </form>
+                <p class="social-proof">Join 2,847+ creators. Unsubscribe anytime.</p>
+            </div>
+        </section>
+
+        <section class="benefits" id="benefits">
+            <div class="benefit">
+                <div class="benefit-icon">⚡</div>
+                <h3>3 Seconds. 10 Versions.</h3>
+                <p>Paste your headline. Get 10 completely different variations in under 3 seconds. No prompts to write. Just results.</p>
+            </div>
+            <div class="benefit">
+                <div class="benefit-icon">🎯</div>
+                <h3>Precision Scoring</h3>
+                <p>Every variation is scored 1-100 based on viral potential. See at a glance which one will get the clicks.</p>
+            </div>
+            <div class="benefit">
+                <div class="benefit-icon">🧠</div>
+                <h3>AI-Powered Creativity</h3>
+                <p>Not just synonyms. AI generates genuinely different angles — emotional triggers, curiosity gaps, power words.</p>
+            </div>
+        </section>
+
+        <section class="demo">
+            <div class="demo-title">Live Demo — Paste a headline, get AI variations</div>
+            <div class="demo-input">"10 Tips for Better Sleep"</div>
+            <div class="demo-outputs">
+                <div class="demo-card">
+                    <span class="demo-card-text">"The Sleep Scientist's Complete Guide to 10 Tips"</span>
+                    <span class="demo-card-score score-high">92</span>
+                </div>
+                <div class="demo-card">
+                    <span class="demo-card-text">"Why You're Still Tired (And How to Fix It)"</span>
+                    <span class="demo-card-score score-high">88</span>
+                </div>
+                <div class="demo-card">
+                    <span class="demo-card-text">"I Tried 10 Sleep Hacks. #7 Will Shock You."</span>
+                    <span class="demo-card-score score-mid">85</span>
+                </div>
+                <div class="demo-card">
+                    <span class="demo-card-text">"The Scientific Reason You Can't Sleep"</span>
+                    <span class="demo-card-score score-mid">82</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="pricing" id="pricing">
+            <h2 style="text-align: center; font-size: 2rem; margin-bottom: 1rem;">Simple, Transparent Pricing</h2>
+            <p style="text-align: center; color: #888;">Start free. Upgrade when you need more.</p>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <div class="pricing-tier">Free</div>
+                    <div class="pricing-price">$0</div>
+                    <div class="pricing-period">forever</div>
+                    <ul class="pricing-features">
+                        <li>5 headlines/day</li>
+                        <li>Basic scoring</li>
+                        <li>All platforms</li>
+                    </ul>
+                    <button style="background: #333;">Current Plan</button>
+                </div>
+                <div class="pricing-card pro">
+                    <div class="pricing-tier">Pro</div>
+                    <div class="pricing-price">$9</div>
+                    <div class="pricing-period">/month</div>
+                    <ul class="pricing-features">
+                        <li>Unlimited headlines</li>
+                        <li>Advanced scoring</li>
+                        <li>A/B tracking</li>
+                        <li>CSV export</li>
+                    </ul>
+                    <button>Get Pro</button>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>© 2026 HeadlineAI — AI-powered headline optimization</p>
+        </footer>
+    </div>
+</body>
+</html>
