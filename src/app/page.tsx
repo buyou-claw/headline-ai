@@ -257,7 +257,7 @@ export default function Home() {
                 <span className={styles.amount}>0</span>
                 <span className={styles.period}>/month</span>
               </div>
-              <ul className={styles.features}>
+              <ul className={styles.pricingFeatures}>
                 <li>5 headline generations/day</li>
                 <li>5 variations per headline</li>
                 <li>Basic scoring</li>
@@ -272,7 +272,7 @@ export default function Home() {
                 <span className={styles.amount}>9</span>
                 <span className={styles.period}>/month</span>
               </div>
-              <ul className={styles.features}>
+              <ul className={styles.pricingFeatures}>
                 <li>Unlimited generations</li>
                 <li>10 variations per headline</li>
                 <li>Advanced scoring</li>
