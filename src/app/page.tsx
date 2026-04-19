@@ -206,6 +206,7 @@ export default function Home() {
           <span>HeadlineAI</span>
         </div>
         <nav className={styles.nav}>
+          <a href="/ab-test">A/B Test</a>
           <a href="#pricing">Pricing</a>
           <a href="#examples">Examples</a>
         </nav>
