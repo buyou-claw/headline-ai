@@ -41,6 +41,28 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [usageCount, setUsageCount] = useState(0);
   const [hasSeenBanner, setHasSeenBanner] = useState(false);
+  const [isLoadingCheckout, setIsLoadingCheckout] = useState(false);
+
+  const handleGetPro = useCallback(async () => {
+    setIsLoadingCheckout(true);
+    try {
+      const response = await fetch('/api/stripe/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ priceId: 'price_pro_monthly' }),
+      });
+      const data = await response.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        alert('Unable to start checkout. Please try again.');
+      }
+    } catch (err) {
+      alert('Unable to start checkout. Please try again.');
+    } finally {
+      setIsLoadingCheckout(false);
+    }
+  }, []);
 
   const handleOptimize = useCallback(async () => {
     if (!headline.trim()) return;
@@ -163,12 +185,37 @@ export default function Home() {
           </section>
         )}
 
+        <section className={styles.examples}>
+          <h2 id="examples">Try It Now</h2>
+          <p className={styles.examplesSubtitle}>Click an example to see HeadlineAI in action</p>
+          <div className={styles.examplesGrid}>
+            {[
+              "10 Tips for Better Sleep",
+              "How to Save Money Fast",
+              "Why You Should Learn to Code",
+              "The Best Places to Visit in 2026",
+              "Why AI Will Change Everything",
+              "Learn Guitar in 30 Days"
+            ].map((example, i) => (
+              <button
+                key={i}
+                className={styles.exampleButton}
+                onClick={() => setHeadline(example)}
+              >
+                {example}
+              </button>
+            ))}
+          </div>
+        </section>
+
         {hasSeenBanner && (
           <section className={styles.upgradeBanner}>
             <div className={styles.bannerContent}>
               <h3>You&apos;ve used {usageCount} free generations</h3>
               <p>Create unlimited headlines with Pro — $9/month</p>
-              <button className={styles.bannerButton}>Get Pro</button>
+              <button className={styles.bannerButton} onClick={handleGetPro} disabled={isLoadingCheckout}>
+                {isLoadingCheckout ? 'Loading...' : 'Get Pro'}
+              </button>
             </div>
           </section>
         )}
@@ -226,8 +273,8 @@ export default function Home() {
                 <li>Priority processing</li>
                 <li>Export to CSV</li>
               </ul>
-              <button className={`${styles.pricingButton} ${styles.pricingButtonPro}`}>
-                Get Pro
+              <button className={`${styles.pricingButton} ${styles.pricingButtonPro}`} onClick={handleGetPro} disabled={isLoadingCheckout}>
+                {isLoadingCheckout ? 'Loading...' : 'Get Pro'}
               </button>
             </div>
           </div>
