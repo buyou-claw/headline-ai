@@ -148,6 +148,39 @@ function getPlatformContext(platform: string): { name: string; guidelines: strin
   return contexts[platform] || contexts.general;
 }
 
+// Heuristic scoring based on headline characteristics
+function calculateHeuristicScore(headline: string, platform: string): number {
+  let score = 65; // Base score
+  const lower = headline.toLowerCase();
+
+  // Power words boost score
+  const powerWords = ['ultimate', 'essential', 'secret', 'proven', 'guaranteed', 'exclusive', 'free', 'new', 'now', 'today'];
+  const hasPowerWord = powerWords.some(w => lower.includes(w));
+  if (hasPowerWord) score += 8;
+
+  // Numbers perform well
+  if (/\d+/.test(headline)) score += 7;
+
+  // Questions engage
+  if (headline.includes('?')) score += 5;
+
+  // "How to" is a strong pattern
+  if (/^how to\s+/i.test(headline)) score += 6;
+
+  // "Why" questions work
+  if (/^why\s+/i.test(headline)) score += 6;
+
+  // Negative triggers (shouldn't, don't, never) can work
+  if (/\b(shouldn't|don't|never|stop)\b/i.test(headline)) score += 4;
+
+  // Platform-specific adjustments
+  if (platform === 'twitter' && headline.length <= 70) score += 5;
+  if (platform === 'youtube' && headline.length <= 50) score += 5;
+  if (platform === 'xiaohongshu' && /\p{Emoji}/u.test(headline)) score += 5;
+
+  return Math.min(90, Math.max(50, score));
+}
+
 function generateCreativeVariations(
   originalHeadline: string,
   count: number,
@@ -170,26 +203,27 @@ function generateCreativeVariations(
   const variations: HeadlineVariation[] = [];
 
   // Platform-specific transformations
+  const baseScore = calculateHeuristicScore(cleaned, platform);
   if (platform === 'twitter') {
     // Twitter-specific: shorter, punchier
     if (cleaned.length > 40) {
       variations.push({
         headline: `${cleaned.split(' ').slice(0, 6).join(' ')}...`,
-        score: 74,
+        score: Math.min(85, baseScore + 8),
         reason: 'Truncated for Twitter attention span',
       });
     }
     if (!cleaned.startsWith('RT ') && !cleaned.includes('🔥')) {
       variations.push({
         headline: `🔥 ${cleaned}`,
-        score: 72,
+        score: Math.min(85, baseScore + 6),
         reason: 'Fire emoji triggers engagement',
       });
     }
     if (!hasQuestion) {
       variations.push({
         headline: `${cleaned} ${subject ? `(${subject.split(' ')[0]})` : ''}`,
-        score: 73,
+        score: Math.min(85, baseScore + 5),
         reason: 'Parenthetical adds context',
       });
     }
@@ -198,20 +232,20 @@ function generateCreativeVariations(
     if (!cleaned.includes('✨')) {
       variations.push({
         headline: `✨${cleaned}`,
-        score: 75,
+        score: Math.min(85, baseScore + 8),
         reason: 'Sparkle emoji resonates with RED culture',
       });
     }
     if (subject) {
       variations.push({
         headline: `${subject.split(' ')[0] || cleaned}｜真的绝！`,
-        score: 74,
+        score: Math.min(85, baseScore + 7),
         reason: 'Chinese phrase boosts relatability',
       });
     }
     variations.push({
       headline: `${cleaned}｜建议收藏💫`,
-      score: 76,
+      score: Math.min(85, baseScore + 10),
       reason: 'Save & bookmark framing works on RED',
     });
   } else if (platform === 'linkedin') {
@@ -219,14 +253,14 @@ function generateCreativeVariations(
     if (!cleaned.includes('I Learned') && !cleaned.includes("Here's")) {
       variations.push({
         headline: `I learned: ${cleaned}`,
-        score: 76,
+        score: Math.min(85, baseScore + 8),
         reason: 'Personal insight angle performs well on LinkedIn',
       });
     }
     if (subject) {
       variations.push({
         headline: `${subject.split(' ')[0] || cleaned}: A Thread`,
-        score: 74,
+        score: Math.min(85, baseScore + 6),
         reason: 'Thread framing signals valuable content',
       });
     }
@@ -235,21 +269,21 @@ function generateCreativeVariations(
     if (!isListicle && !hasNumber) {
       variations.push({
         headline: `${subject || cleaned} (You Won't Believe #${Math.floor(Math.random() * 3) + 1})`,
-        score: 78,
+        score: Math.min(85, baseScore + 12),
         reason: 'Numbered curiosity hook works on YouTube',
       });
     }
     if (!cleaned.includes('Mind-Blowing')) {
       variations.push({
         headline: `Mind-Blowing: ${cleaned}`,
-        score: 77,
+        score: Math.min(85, baseScore + 10),
         reason: 'Adjective hook grabs attention in search',
       });
     }
     if (!cleaned.includes('2026')) {
       variations.push({
         headline: `${cleaned} (2026)`,
-        score: 75,
+        score: Math.min(85, baseScore + 5),
         reason: 'Year tagging increases freshness signal',
       });
     }
@@ -257,9 +291,10 @@ function generateCreativeVariations(
 
   // Strategy 1: Add urgency with time-based opener
   if (!cleaned.includes('Now ') && !cleaned.includes('Today ')) {
+    const baseScore = calculateHeuristicScore(cleaned, platform);
     variations.push({
       headline: `Now: ${cleaned}`,
-      score: 72,
+      score: Math.min(85, baseScore + 5),
       reason: 'Urgency cue triggers immediate attention',
     });
   }
@@ -268,7 +303,7 @@ function generateCreativeVariations(
   if (!cleaned.includes('Nobody Tells') && !cleaned.includes('Secret')) {
     variations.push({
       headline: `${cleaned}: What Nobody Tells You`,
-      score: 75,
+      score: Math.min(85, baseScore + 10),
       reason: 'Curiosity gap creates psychological tension',
     });
   }
@@ -279,12 +314,12 @@ function generateCreativeVariations(
     const restLower = rest.toLowerCase();
     variations.push({
       headline: `The Ultimate Guide to ${restLower}`,
-      score: 78,
+      score: Math.min(85, baseScore + 12),
       reason: 'Comprehensive guide framing promises complete value',
     });
     variations.push({
       headline: `${rest} — Here's How in 3 Steps`,
-      score: 76,
+      score: Math.min(85, baseScore + 10),
       reason: 'Step structure suggests easy implementation',
     });
   }
@@ -293,7 +328,7 @@ function generateCreativeVariations(
   if (!cleaned.includes('Think Again') && !hasWhy) {
     variations.push({
       headline: `Think ${cleaned.split(' ').slice(0, 4).join(' ')}? Think Again.`,
-      score: 77,
+      score: Math.min(85, baseScore + 10),
       reason: 'Challenge angle triggers cognitive engagement',
     });
   }
@@ -302,7 +337,7 @@ function generateCreativeVariations(
   if (!isListicle && !hasNumber && subject) {
     variations.push({
       headline: `7 Ways to ${subject.split(' ').slice(0, 5).join(' ')}`,
-      score: 80,
+      score: Math.min(85, baseScore + 14),
       reason: 'Numbers perform exceptionally in social feeds',
     });
   }
@@ -311,7 +346,7 @@ function generateCreativeVariations(
   if (!cleaned.includes('2026') && !cleaned.includes('2025')) {
     variations.push({
       headline: `${cleaned} (2026 Edition)`,
-      score: 71,
+      score: Math.min(85, baseScore + 4),
       reason: 'Year specificity increases perceived relevance',
     });
   }
@@ -320,7 +355,7 @@ function generateCreativeVariations(
   if (!cleaned.includes('Secret') && !cleaned.includes('Finally')) {
     variations.push({
       headline: `The Secret to ${subject.split(' ').slice(0, 4).join(' ')}`,
-      score: 76,
+      score: Math.min(85, baseScore + 10),
       reason: 'Secret angle promises exclusive value',
     });
   }
@@ -329,7 +364,7 @@ function generateCreativeVariations(
   if (!hasQuestion && !isListicle) {
     variations.push({
       headline: `Ready to ${subject.split(' ').slice(0, 4).join(' ')}?`,
-      score: 73,
+      score: Math.min(85, baseScore + 6),
       reason: 'Question engages reader mentally',
     });
   }
@@ -338,7 +373,7 @@ function generateCreativeVariations(
   if (!cleaned.includes('According to') && !cleaned.includes('Study') && !cleaned.includes('People')) {
     variations.push({
       headline: `${subject.split(' ')[0] || 'This'}: What 10,000+ People Learned`,
-      score: 74,
+      score: Math.min(85, baseScore + 8),
       reason: 'Social proof builds credibility',
     });
   }
@@ -347,7 +382,7 @@ function generateCreativeVariations(
   if (!cleaned.includes('Finally') && !hasWhy) {
     variations.push({
       headline: `Finally: ${cleaned.replace(/^(how to\s+|the\s+)/i, '')}`,
-      score: 75,
+      score: Math.min(85, baseScore + 8),
       reason: 'Revelation angle creates aha moment',
     });
   }
@@ -357,12 +392,12 @@ function generateCreativeVariations(
     variations.push(
       {
         headline: `${cleaned.split(' ')[0] || 'This'} Hacks That Actually Work`,
-        score: 74,
+        score: Math.min(85, baseScore + 8),
         reason: 'Hack framing suggests clever shortcuts',
       },
       {
         headline: `Why ${subject.split(' ')[0] || 'This'} Changes Everything`,
-        score: 73,
+        score: Math.min(85, baseScore + 6),
         reason: 'Sweeping claim creates intrigue',
       }
     );

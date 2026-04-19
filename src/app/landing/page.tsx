@@ -101,7 +101,7 @@ export default function LandingPage() {
                 </svg>
               </div>
               <h3>10x Your Headlines</h3>
-              <p>Enter one headline, get 10 viral-worthy variations. Pick the best performer.</p>
+              <p>Enter one headline, get 5 viral-worthy variations. Pick the best performer.</p>
             </div>
             <div className={styles.feature}>
               <div className={styles.featureIcon}>
@@ -157,8 +157,8 @@ export default function LandingPage() {
                   <path d="M12 2a10 10 0 0 1 10 10"/>
                 </svg>
               </div>
-              <h3>2. Get 10 Variations</h3>
-              <p>Our AI generates 10 different versions optimized for your platform.</p>
+              <h3>2. Get 5 Variations</h3>
+              <p>Our AI generates 5 different versions optimized for your platform.</p>
             </div>
             <div className={styles.feature}>
               <div className={styles.featureIcon}>
@@ -204,7 +204,7 @@ export default function LandingPage() {
                 <li>Platform optimization</li>
                 <li>Export to CSV</li>
               </ul>
-              <span className={`${styles.pricingButton} ${styles.pricingButtonPro}`}>Coming Soon</span>
+              <a href="/" className={`${styles.pricingButton} ${styles.pricingButtonPro}`}>Try Free</a>
             </div>
           </div>
         </section>
