@@ -1,5 +1,5 @@
 const MINIMAX_API_KEY = process.env.MINIMAX_API_KEY;
-const MINIMAX_BASE_URL = 'https://api.minimax.chat/v1';
+const MINIMAX_BASE_URL = 'https://api.minimaxi.com/v1';
 
 interface MiniMaxResponse {
   choices?: Array<{
@@ -70,7 +70,7 @@ Only return valid JSON, no markdown formatting or explanation.`;
       'Authorization': `Bearer ${MINIMAX_API_KEY}`,
     },
     body: JSON.stringify({
-      model: 'MiniMax-Text-01',
+      model: 'MiniMax-M2.7-highspeed',
       messages: [
         {
           role: 'user',
