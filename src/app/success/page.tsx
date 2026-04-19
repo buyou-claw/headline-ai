@@ -1,28 +1,25 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import styles from './page.module.css';
 
 function SuccessContent() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get('session_id');
-  const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
 
-  useEffect(() => {
-    if (sessionId) {
-      setStatus('success');
-    } else {
-      setStatus('error');
-    }
-  }, [sessionId]);
-
-  if (status === 'loading') {
+  // Show error state if no session_id
+  if (!sessionId) {
     return (
       <div className={styles.container}>
         <div className={styles.card}>
-          <div className={styles.spinner} />
-          <p>Processing your subscription...</p>
+          <div className={styles.errorIcon}>✗</div>
+          <h1 className={styles.title}>Something went wrong</h1>
+          <p>We could not verify your subscription. Please contact support if this persists.</p>
+          <Link href="/" className={styles.button}>
+            Go Home
+          </Link>
         </div>
       </div>
     );
@@ -44,9 +41,9 @@ function SuccessContent() {
             <li className={styles.featureItem}>✓ Export to CSV</li>
           </ul>
         </div>
-        <a href="/" className={styles.button}>
+        <Link href="/" className={styles.button}>
           Start Creating Headlines
-        </a>
+        </Link>
       </div>
     </div>
   );

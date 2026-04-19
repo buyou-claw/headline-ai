@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
+import Link from 'next/link';
 import styles from './page.module.css';
 
 interface HeadlineVariation {
@@ -98,7 +99,12 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [usageCount, setUsageCount] = useState(0);
-  const [hasSeenBanner, setHasSeenBanner] = useState(false);
+  const [hasSeenBanner, setHasSeenBanner] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('hasSeenBanner') === 'true';
+    }
+    return false;
+  });
   const [isLoadingCheckout, setIsLoadingCheckout] = useState(false);
   const [platform, setPlatform] = useState<Platform>('general');
   const [inputMode, setInputMode] = useState<InputMode>('single');
@@ -121,7 +127,7 @@ export default function Home() {
       } else {
         alert('Unable to start checkout. Please try again.');
       }
-    } catch (err) {
+    } catch {
       alert('Unable to start checkout. Please try again.');
     } finally {
       setIsLoadingCheckout(false);
@@ -194,7 +200,9 @@ export default function Home() {
   // Show banner after 4 free uses (so they see it before their 5th/last free generation)
   useEffect(() => {
     if (usageCount >= 4 && !hasSeenBanner) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setHasSeenBanner(true);
+      localStorage.setItem('hasSeenBanner', 'true');
     }
   }, [usageCount, hasSeenBanner]);
 
@@ -206,7 +214,7 @@ export default function Home() {
           <span>HeadlineAI</span>
         </div>
         <nav className={styles.nav}>
-          <a href="/ab-test">A/B Test</a>
+          <Link href="/ab-test">A/B Test</Link>
           <a href="#pricing">Pricing</a>
           <a href="#examples">Examples</a>
         </nav>

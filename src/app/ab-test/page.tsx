@@ -1,27 +1,28 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
+import Link from 'next/link';
 import styles from './page.module.css';
 import { createTest, getAllTests, recordClick, deleteTest, getStats, ABTest } from '@/lib/ab-testing';
+
+// Initialize from localStorage synchronously (no effect needed)
+const initialTests = getAllTests();
+const initialStats = getStats();
 
 export default function ABTestPage() {
   const [view, setView] = useState<'create' | 'results'>('create');
   const [headlineA, setHeadlineA] = useState('');
   const [headlineB, setHeadlineB] = useState('');
   const [activeTest, setActiveTest] = useState<ABTest | null>(null);
-  const [tests, setTests] = useState<ABTest[]>([]);
-  const [stats, setStats] = useState({ totalTests: 0, totalClicks: 0, avgClicksPerTest: 0 });
+  const [tests, setTests] = useState<ABTest[]>(initialTests);
+  const [stats, setStats] = useState(initialStats);
   const [clickedVariant, setClickedVariant] = useState<'A' | 'B' | null>(null);
 
-  // 加载数据
+  // Reload data from localStorage
   const loadData = useCallback(() => {
     setTests(getAllTests());
     setStats(getStats());
   }, []);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
 
   // 创建测试
   const handleCreateTest = () => {
@@ -66,7 +67,7 @@ export default function ABTestPage() {
           <span>HeadlineAI</span>
         </div>
         <nav className={styles.nav}>
-          <a href="/">Home</a>
+          <Link href="/">Home</Link>
         </nav>
       </header>
 

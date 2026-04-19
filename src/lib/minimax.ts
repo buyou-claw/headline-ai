@@ -160,7 +160,6 @@ function generateCreativeVariations(
   const hasQuestion = /\?$/.test(cleaned);
   const isListicle = /^\d+[\s]/.test(cleaned);
   const hasWhy = /^why\s+/i.test(cleaned);
-  const hasWhat = /^what\s+/i.test(cleaned);
 
   // Extract the main subject (everything after "how to", "why", etc.)
   const subject = cleaned
